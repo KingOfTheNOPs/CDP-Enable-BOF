@@ -1,0 +1,35 @@
+{
+  "name": "CDP Enable",
+  "version": "1.0.0",
+  "command_name": "cdp-enable",
+  "extension_author": "KingOfTheNOPs",
+  "original_author": "KingOfTheNOPs",
+  "repo_url": "https://github.com/KingOfTheNOPs/CDP-Enable-BOF",
+  "help": "Enable the Chrome DevTools Protocol in a running Chrome or Edge browser.",
+  "long_help": "Enable CDP in an existing browser process. Example: forge_bof_cdp-enable -browser edge -port 9222",
+  "depends_on": "coff-loader",
+  "entrypoint": "go",
+  "files": [
+    {
+      "os": "windows",
+      "arch": "amd64",
+      "path": "cdp_enable_bof.o"
+    }
+  ],
+  "arguments": [
+    {
+      "name": "browser",
+      "desc": "Browser to enable: edge or chrome",
+      "type": "string",
+      "optional": false,
+      "default": "edge"
+    },
+    {
+      "name": "port",
+      "desc": "Local CDP listener port (9000-65535)",
+      "type": "int",
+      "optional": false,
+      "default": 9222
+    }
+  ]
+}
