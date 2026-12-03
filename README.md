@@ -8,6 +8,15 @@ Based on [CDP-Enable](https://github.com/deathflamingo/CDP-Enabler/) and [Modern
 
 ## Usage
 
+### Mythic Forge
+
+Register `extension.json` and `cdp_enable_bof.o` with Forge to expose the
+`forge_bof_cdp-enable` alias on supported callbacks such as Apollo. Example:
+
+```text
+forge_bof_cdp-enable -browser edge -port 9222
+```
+
 ```text
 cdp-enable <edge|chrome|chrome-iso> [port]
 ```
@@ -22,6 +31,14 @@ cdp-enable edge 9301
 
 Use `chrome` for an ordinary Chrome process and `chrome-iso` for Chrome
 running with [Process Isolation](https://chromeenterprise.google/intl/en_ca/policies/#ProcessIsolationEnabled).
+
+## Using CDP
+
+This BOF enables the Chrome DevTools Protocol listener. To interact with that
+listener—such as listing tabs, collecting cookies, opening pages, taking
+screenshots, or evaluating JavaScript—use the
+[CDP Toolkit](https://github.com/KingOfTheNOPs/CDP-toolkit). The toolkit
+supports both Cobalt Strike and Mythic Forge workflows.
 
 ## How It Works
 
