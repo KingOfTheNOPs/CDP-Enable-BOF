@@ -111,9 +111,9 @@ Issue: "Failed to resolve symbol signatures"
 Cause: Edge version mismatch - signatures are version-specific
 Solution: See "Finding New Signatures" below
 
-Tested ordinary Chrome version: 151.0.7922.174
-Tested process-isolated Chrome version: 151.0.7922.174
-Tested Edge versions: 151.0.4129.101
+Tested ordinary Chrome versions: 151.0.7922.174, 159.0.8154.59
+Tested process-isolated Chrome version: 151.0.7922.174 (159.0.8154.59 signatures validated statically)
+Tested Edge versions: 151.0.4129.101, 159.0.4402.55
 
 ## Finding New Signatures
 
@@ -170,6 +170,13 @@ python .\find_cdp_inputs.py .\chrome.dll --validate-bof-signatures
 an optional destructor aid: zero hits selects the unique executable-vtable
 fallback, while up to 32 hits are resolved by their relationship to `entry1`.
 Pass an explicit BOF source path after `--validate-bof-signatures` when needed.
+
+When updating signatures, match the browser DLL to its PDB where available, verify
+the symbol RVA, and compare the instructions with the existing mask. Mask only
+relocation or immediate bytes that may vary, then require exactly one match in
+the executable section. A shorter stable prefix can be safer than masking an
+entire changed instruction sequence. Validate the resolved function and factory
+vtable together before running the BOF.
 To derive a candidate mask after identifying the symbol RVAs in two builds:
 
 ```powershell

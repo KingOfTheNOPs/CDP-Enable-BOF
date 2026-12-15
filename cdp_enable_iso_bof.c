@@ -80,10 +80,10 @@ static const BYTE start_sig[] = {
     0x41, 0x57, 0x41, 0x56, 0x56, 0x57, 0x55, 0x53, 0x48, 0x83, 0xec, 0x48, 0x44, 0x89, 0xcd, 0x4d,
     0x89, 0xc6, 0x48, 0x89, 0xd3, 0x48, 0x89, 0xce, 0x48, 0x8b, 0x05, 0,    0,    0,    0,    0x48,
     0x31, 0xe0, 0x48, 0x89, 0x44, 0x24, 0x40, 0xe8, 0,    0,    0,    0,    0x4c, 0x8b, 0x78, 0x08,
-    0x4d, 0x85, 0xff, 0x0f, 0x84, 0,    0,    0,    0,    0xb9, 0x90, 0,    0,    0};
+    0x4d, 0x85, 0xff, 0x0f, 0x84};
 static const BYTE start_mask[] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
                                   1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 0,
-                                  0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1};
+                                  0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1};
 static const BYTE new_sig[] = {0x40, 0x53, 0x48, 0x83, 0xec, 0x20, 0x48, 0x8b, 0xd9, 0xeb};
 /* Chromium 154+ changed operator new to call malloc directly. */
 static const BYTE new_154_sig[] = {
@@ -111,6 +111,8 @@ static const BYTE entry1_mask[] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 
                                    1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 0, 1, 1, 1, 1, 1, 1,
                                    0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1,
                                    1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0};
+/* Chromium 159 keeps the CreateForHttpServer function but changes its prologue. */
+static const BYTE entry1_alt_sig[] = {0x48, 0x89, 0xd0, 0x0f, 0xb7, 0x51, 0x08, 0x48};
 
 static void copy_bytes(BYTE* d, const BYTE* s, SIZE_T n) {
   while (n--) *d++ = *s++;
@@ -279,7 +281,8 @@ static int resolve_local(HMODULE chrome, uintptr_t* start, uintptr_t* chrome_new
   if (new_hits == 0) new_hits = scan(text, ts, new_sig, 0, sizeof(new_sig), one, 1);
   if (new_hits != 1) return 3;
   *chrome_new = one[0];
-  int ne = scan(text, ts, entry1_sig, entry1_mask, sizeof(entry1_sig), entry1, 1);
+  int ne = scan(text, ts, entry1_alt_sig, 0, sizeof(entry1_alt_sig), entry1, 1);
+  if (ne == 0) ne = scan(text, ts, entry1_sig, entry1_mask, sizeof(entry1_sig), entry1, 1);
   if (ne != 1) return 4;
   int nd = scan(text, ts, entry0_sig, entry0_mask, sizeof(entry0_sig), destr, 32);
   if (nd > 32) return 5;

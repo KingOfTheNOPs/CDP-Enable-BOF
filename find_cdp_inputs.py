@@ -106,7 +106,12 @@ def validate_bof_signatures(text_data: bytes, text_rva: int, source: Path):
         "entry0": lambda count: count <= 32,
     }
     for name, valid_count in rules.items():
-        candidates = ["new_154", "new"] if name == "new" and "new_154_sig" in arrays else [name]
+        if name == "new" and "new_154_sig" in arrays:
+            candidates = ["new_154", "new"]
+        elif name == "entry1" and "entry1_alt_sig" in arrays:
+            candidates = ["entry1_alt", "entry1"]
+        else:
+            candidates = [name]
         for candidate in candidates:
             signature = arrays.get(candidate + "_sig")
             if not signature:
@@ -168,10 +173,12 @@ def find_minimum_unique_signature(data: bytes, offset: int, min_length=8, max_le
 def choose_internal_symbols(pe, pdb_path: Path):
     parser = PDBParser(str(pdb_path), pe)
     operator_new = [sym for sym in parser.symbols if sym.name == "??2@YAPEAX_K@Z"]
-    entry1 = [
-        sym for sym in parser.symbols
+    # LLD may emit multiple public symbol records for the same function RVA.
+    entry1_by_rva = {
+        sym.rva: sym for sym in parser.symbols
         if sym.name.startswith("?CreateForHttpServer@TCPServerSocketFactory@")
-    ]
+    }
+    entry1 = list(entry1_by_rva.values())
     if len(operator_new) != 1:
         raise RuntimeError(f"expected one operator new symbol in the PDB, got {len(operator_new)}")
     if len(entry1) != 1:
